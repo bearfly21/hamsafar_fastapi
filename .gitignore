@@ -1,0 +1,4 @@
+db.db
+.venv/
+.env/
+.vscode/
