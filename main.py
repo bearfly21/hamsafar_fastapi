@@ -8,11 +8,18 @@ from schemas import (UserCreateSchema, UserLoginSchema, UserSchema,
 TripCreateSchema, TripSchema, RequestCreateSchema, RequestSchemas)
 import uvicorn
 from utils import check_user, hash_password, verify_password
-from auth_handler import generate_token
+from auth_handler import generate_token, decode_jwt
+
 
 
 app = FastAPI()
 
+
+def get_user_id_from_token(token: str):
+    decoded = decode_jwt(token)
+    if not decoded or "user_id" not in decoded:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    return decoded["user_id"]
 
 
 @app.post("/register", tags=["user"])
@@ -36,10 +43,12 @@ async def login(data:UserLoginSchema, db = Depends(get_db)):
     return generate_token(user.id)
 
 
-@app.post("/trips", dependencies=[Depends(JWTBearer())], tags=["trips"])
-async def add_trip(data:TripCreateSchema, db = Depends(get_db)):
+@app.post("/trips", tags=["trips"])
+async def add_trip(data:TripCreateSchema, db = Depends(get_db), token = Depends(JWTBearer())):
+    user_id = get_user_id_from_token(token)
+
     trips = Trip(stand_location = data.stand_location, end_location = data.end_location, 
-                 date = data.date, description = data.description, user_id = data.user_id)
+                 date = data.date,seats_available = data.seats_available, description = data.description, user_id = user_id)
 
     db.add(trips)
     db.commit()
@@ -61,10 +70,12 @@ async def delete_trip(trip_id:int, db= Depends(get_db)):
     db.commit()
 
 
-@app.post("/companionrequests", dependencies=[Depends(JWTBearer())], tags=["companionrequests"])
-async def add_request(data:RequestCreateSchema, db=Depends(get_db)):
+@app.post("/companionrequests", tags=["companionrequests"])
+async def add_request(data:RequestCreateSchema, db=Depends(get_db), token=Depends(JWTBearer())):
+    user_id = get_user_id_from_token(token)
+
     requests = CompanionRequest(stand_location = data.stand_location, end_location = data.end_location,
-                                 date = data.date,description = data.description, user_id = data.user_id)
+                                 date = data.date,description = data.description, user_id = user_id)
     db.add(requests)
     db.commit()
     db.refresh(requests)

@@ -24,7 +24,7 @@ class Trip(Base):
     stand_location:Mapped[str] = mapped_column(String, nullable=False)
     end_location:Mapped[str] = mapped_column(String, nullable=False)
     date:Mapped[datetime] = mapped_column(DateTime)
-    seats_available:Mapped[int] = mapped_column(Integer)
+    seats_available:Mapped[int] = mapped_column(Integer, nullable=True)
     description:Mapped[str] = mapped_column(String, nullable=True)
     created_at:Mapped[datetime] = mapped_column(DateTime, default=datetime.now())
 

@@ -41,6 +41,7 @@ class TripCreateSchema(BaseModel):
     stand_location:str
     end_location:str
     date:datetime
+    seats_available:int
     description:str
     user_id:int
 
@@ -52,7 +53,7 @@ class TripSchema(BaseModel):
     seats_available:int
     description:str
     created_at:datetime
-    user_id:UserSchema
+    user_id:int
 
 
 class RequestCreateSchema(BaseModel):
@@ -69,4 +70,4 @@ class RequestSchemas(BaseModel):
     date:datetime
     description:str
     created_at:datetime
-    user_id:UserSchema
+    user_id:int
